@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Great+Vibes&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>document.documentElement.classList.add('js');</script>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <noscript>
     <style>
       .gate, .journey, .modal, .lantern-layer { display: none !important; }
@@ -325,11 +325,23 @@
   <div class="lantern-layer" id="lanternLayer" aria-hidden="true"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- Şarkı (Emre Altuğ – Neyleyim) için görünmez resmî YouTube oynatıcısı -->
-  <div class="yt-player-host" id="ytPlayerHost" aria-hidden="true"><div id="ytPlayer"></div></div>
+  <!-- Şarkı (Emre Altuğ – Neyleyim): resmî YouTube oynatıcısı.
+       Otomatik başlamazsa (özellikle iPad/iPhone) bu kart açılır, ▶'a dokunulur. -->
+  <div class="music-dock" id="musicDock" aria-hidden="true">
+    <div class="music-dock-card" role="dialog" aria-modal="false" aria-label="Emre Altuğ – Neyleyim">
+      <p class="music-dock-eyebrow">♪ Şarkı hazır</p>
+      <p class="music-dock-title">Emre Altuğ – <em>Neyleyim</em></p>
+      <div class="yt-player-host" id="ytPlayerHost"></div>
+      <p class="music-dock-note" id="musicDockNote">Şarkı kendiliğinden başlamadıysa oynat ▶ düğmesine dokun.</p>
+      <div class="music-dock-actions">
+        <a class="music-dock-link" id="ytOpenLink" href="https://www.youtube.com/watch?v=H_GEWLbQCPQ" target="_blank" rel="noopener">YouTube’da aç ↗</a>
+        <button type="button" class="music-dock-skip" id="musicDockClose">Müziksiz devam et</button>
+      </div>
+    </div>
+  </div>
 
 
   <script src="hikaye.js?v=2"></script>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

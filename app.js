@@ -59,6 +59,7 @@
     gate: $('#gate'), gateTitle: $('#gateTitle'), gateEyebrow: $('#gateEyebrow'), gateDesc: $('#gateDesc'), gateCount: $('#gateCount'),
     startJourney: $('#startJourney'), startSilent: $('#startSilent'), startJourneyLabel: $('#startJourneyLabel'), startSilentLabel: $('#startSilentLabel'),
     gateSong: $('#gateSong'), gateSongText: $('#gateSongText'), ytPlayerHost: $('#ytPlayerHost'),
+    musicDock: $('#musicDock'), musicDockNote: $('#musicDockNote'), musicDockClose: $('#musicDockClose'),
     journey: $('#journey'), chapters: $('#chapters'), journeyDots: $('#journeyDots'), journeyCounter: $('#journeyCounter'), journeyHint: $('#journeyHint'),
     journeyProgress: $('#journeyProgress'), prevBtn: $('#prevBtn'), nextBtn: $('#nextBtn'), playBtn: $('#playBtn'), journeyLive: $('#journeyLive'),
     journeyMusic: $('#journeyMusic'), fullscreenBtn: $('#fullscreenBtn'),
@@ -280,11 +281,16 @@
     let ytConfirmed = false;
     let ytFailed = false;
     let ytPending = false;
+    let ytState = null;
+    let ytTime = 0;
     let ytAttempt = 0;
     let ytWatchdog = null;
     let ytWanted = false;
     let source = null;
     let fallbackNotified = false;
+    let dockTimer = null;
+    const DOCK_NOTE = 'Şarkı kendiliğinden başlamadıysa oynat ▶ düğmesine dokun.';
+    const DOCK_ERROR = 'Şarkı burada başlatılamadı. “YouTube’da aç” ile dinleyebilirsin.';
 
     const STEP = 0.38;
     const BAR_STEPS = 6;
@@ -456,13 +462,41 @@
       if (notify) notifyFallback();
     }
 
+    function showMusicDock(note) {
+      const dock = el.musicDock || $('#musicDock');
+      if (!dock || !enabled || MUSIC_FILE || source !== 'youtube') return;
+      if (note && el.musicDockNote) el.musicDockNote.textContent = note;
+      dock.classList.add('is-open');
+      dock.removeAttribute('aria-hidden');
+      try { dock.inert = false; } catch (err) { /* yok say */ }
+    }
+
+    function hideMusicDock() {
+      clearTimeout(dockTimer);
+      dockTimer = null;
+      const dock = el.musicDock || $('#musicDock');
+      if (!dock) return;
+      dock.classList.remove('is-open');
+      dock.setAttribute('aria-hidden', 'true');
+      try { dock.inert = true; } catch (err) { /* yok say */ }
+    }
+
+    function scheduleMusicDock(delay = 2200) {
+      clearTimeout(dockTimer);
+      dockTimer = window.setTimeout(() => {
+        if (enabled && source === 'youtube' && !ytConfirmed) showMusicDock(DOCK_NOTE);
+      }, delay);
+    }
+
     function confirmYouTube() {
       if (!enabled) return;
       ytPending = false;
       ytConfirmed = true;
+      ytFailed = false;
       clearYtWatchdog();
       if (synthOn) stopSynth();
       source = 'youtube';
+      hideMusicDock();
       updateMusicUI();
     }
 
@@ -479,9 +513,9 @@
       if (!host) return false;
       const params = new URLSearchParams({
         autoplay: '1',
-        controls: '0',
-        disablekb: '1',
-        fs: '0',
+        controls: '1',
+        disablekb: '0',
+        fs: '1',
         playsinline: '1',
         rel: '0',
         modestbranding: '1',
@@ -497,10 +531,12 @@
       frame.width = '320';
       frame.height = '180';
       frame.setAttribute('frameborder', '0');
-      frame.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+      frame.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+      frame.setAttribute('allowfullscreen', '');
+      frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
       frame.setAttribute('tabindex', '-1');
-      frame.setAttribute('aria-hidden', 'true');
-      frame.setAttribute('title', '');
+      frame.setAttribute('title', 'Emre Altuğ – Neyleyim');
+      if (el.musicDockNote) el.musicDockNote.textContent = DOCK_NOTE;
       ytFrame = frame;
       ytReady = true;
       host.innerHTML = '';
@@ -525,17 +561,22 @@
       if (!enabled || ytFailed || !MUSIC_YT) return false;
       ytPending = true;
       ytConfirmed = false;
+      ytState = null;
+      ytTime = 0;
       clearYtWatchdog();
       const attempt = ++ytAttempt;
       if (ytFrame) {
         ytPost('playVideo');
       } else if (!createEagerPlayer()) {
-        ytFailed = true;
         ytPending = false;
-        fallbackToSynth(true);
+        showMusicDock(DOCK_ERROR);
         return false;
       }
-      // Şarkı biraz geç başlayabilir; hemen kesme. Önce bekle, gerekirse bir kez daha dürt.
+      // Otomatik başlamazsa (özellikle iPad/iPhone sesli otomatik oynatmayı engeller) kartı aç.
+      // Apple dokunmatik cihazlarda hemen, masaüstünde şarkıya başlama şansı tanıyarak.
+      const appleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent)
+        || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+      scheduleMusicDock(appleTouch ? 1800 : 4200);
       let tries = 0;
       const check = (delay) => {
         ytWatchdog = window.setTimeout(() => {
@@ -543,15 +584,15 @@
           tries += 1;
           if (tries === 1) {
             ytPost('playVideo');
-            check(4500);
+            check(4000);
             return;
           }
+          // Israrla başlamadı: yedek melodi ÇALMA; kullanıcı ▶'a kendisi dokunsun.
           ytPending = false;
-          ytPost('pauseVideo');
-          fallbackToSynth(true);
+          showMusicDock(DOCK_NOTE);
         }, delay);
       };
-      check(5000);
+      check(4500);
       return true;
     }
 
@@ -564,19 +605,39 @@
         try { data = JSON.parse(data); } catch (err) { return; }
       }
       if (!data || typeof data !== 'object' || !data.event) return;
-      if (data.event === 'onStateChange' || (data.event === 'infoDelivery' && data.info && 'playerState' in data.info)) {
-        const state = Number(data.event === 'onStateChange' ? data.info : data.info.playerState);
-        if (state === 1) {
-          if (enabled && !MUSIC_FILE) confirmYouTube();
-        } else if (state === 0 && enabled && source === 'youtube') {
-          ytPost('seekTo', [0, true]);
-          ytPost('playVideo');
-        }
-      } else if (data.event === 'onError') {
-        ytFailed = true;
+      if (data.event === 'onError') {
         ytPending = false;
         clearYtWatchdog();
-        if (enabled) fallbackToSynth(true);
+        clearTimeout(dockTimer);
+        ytConfirmed = false;
+        if (enabled) {
+          source = 'youtube';
+          showMusicDock(DOCK_ERROR);
+          updateMusicUI();
+        }
+        return;
+      }
+      const isInfo = data.event === 'infoDelivery' && data.info && typeof data.info === 'object';
+      if (data.event === 'onStateChange') {
+        ytState = Number(data.info);
+      } else if (isInfo) {
+        if ('playerState' in data.info && data.info.playerState !== null && data.info.playerState !== undefined) {
+          ytState = Number(data.info.playerState);
+        }
+        if ('currentTime' in data.info && data.info.currentTime !== null) {
+          ytTime = Number(data.info.currentTime);
+        }
+      } else {
+        return;
+      }
+      if (ytState === 1) {
+        // Gerçekten çaldığından emin ol: süre ilerlemeden "çalıyor" demek yetmez
+        // (iPad/iPhone sesli otomatik oynatmayı engelleyince oynatıcı takılı kalır).
+        if (enabled && !MUSIC_FILE && ytTime > 0.15) confirmYouTube();
+      } else if (ytState === 0 && enabled && source === 'youtube') {
+        ytTime = 0;
+        ytPost('seekTo', [0, true]);
+        ytPost('playVideo');
       }
     });
 
@@ -612,6 +673,7 @@
         // Önemli: iframe doğrudan bu tıklamanın içinde, autoplay=1 ile oluşturulur.
         // Böylece tarayıcı (özellikle telefonlar) sesli otomatik oynatmayı engellemez.
         source = 'youtube';
+        ytConfirmed = false;
         startYouTubeAttempt();
       } else {
         source = 'synth';
@@ -629,6 +691,8 @@
       ytAttempt += 1;
       ytWanted = false;
       clearYtWatchdog();
+      hideMusicDock();
+      if (el.musicDockNote) el.musicDockNote.textContent = DOCK_NOTE;
       if (customAudio) { try { customAudio.pause(); } catch (err) { /* yok say */ } }
       ytPost('pauseVideo');
       stopSynth();
@@ -1574,6 +1638,13 @@
     });
     el.journeyMusic.addEventListener('click', () => { Sound.toggle(); });
     if (el.musicToggle) el.musicToggle.addEventListener('click', () => { Sound.toggle(); });
+    if (el.musicDockClose) el.musicDockClose.addEventListener('click', () => { Sound.disable(); });
+    if (el.musicDock) {
+      el.musicDock.inert = true;
+      el.musicDock.addEventListener('click', (event) => {
+        if (event.target === el.musicDock) Sound.disable();
+      });
+    }
     el.fullscreenBtn.addEventListener('click', toggleFullscreen);
     document.addEventListener('fullscreenchange', syncFullscreenUI);
     if (!document.fullscreenEnabled || !document.documentElement.requestFullscreen) {
