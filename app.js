@@ -275,9 +275,9 @@
     let step = 0;
     let nextTime = 0;
     let customAudio = null;
-    let ytPlayer = null;
+    let ytFrame = null;
     let ytReady = false;
-    let ytLoading = false;
+    let ytConfirmed = false;
     let ytFailed = false;
     let ytPending = false;
     let ytAttempt = 0;
@@ -448,6 +448,7 @@
 
     function fallbackToSynth(notify = true) {
       ytPending = false;
+      ytConfirmed = false;
       clearYtWatchdog();
       source = 'synth';
       startSynth();
@@ -458,138 +459,126 @@
     function confirmYouTube() {
       if (!enabled) return;
       ytPending = false;
+      ytConfirmed = true;
       clearYtWatchdog();
       if (synthOn) stopSynth();
       source = 'youtube';
       updateMusicUI();
     }
 
-    function startYouTubeAttempt() {
-      if (!enabled || ytFailed || !ytReady || !ytPlayer) return false;
-      ytWanted = true;
-      ytPending = true;
-      clearYtWatchdog();
-      const attempt = ++ytAttempt;
+    function ytPost(func, args = []) {
+      if (!ytFrame || !ytFrame.contentWindow) return;
       try {
-        ytPlayer.playVideo();
-      } catch (err) {
-        ytPending = false;
-        ytFailed = true;
-        fallbackToSynth(true);
-        return false;
-      }
-      const check = (delay, buffered) => {
-        ytWatchdog = window.setTimeout(() => {
-          if (attempt !== ytAttempt || !enabled || !ytPending) return;
-          let state = -1;
-          try { state = ytPlayer.getPlayerState(); } catch (err) { state = -1; }
-          if (state === 1) { confirmYouTube(); return; }
-          if (state === 3 && !buffered) { check(2400, true); return; }
-          ytPending = false;
-          try { ytPlayer.pauseVideo(); } catch (err) { /* yok say */ }
-          fallbackToSynth(true);
-        }, delay);
+        ytFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), 'https://www.youtube.com');
+      } catch (err) { /* yok say */ }
+    }
+
+    function createEagerPlayer() {
+      if (ytFrame || ytFailed || !MUSIC_YT) return false;
+      const host = el.ytPlayerHost || $('#ytPlayerHost');
+      if (!host) return false;
+      const params = new URLSearchParams({
+        autoplay: '1',
+        controls: '0',
+        disablekb: '1',
+        fs: '0',
+        playsinline: '1',
+        rel: '0',
+        modestbranding: '1',
+        iv_load_policy: '3',
+        loop: '1',
+        playlist: MUSIC_YT,
+        enablejsapi: '1'
+      });
+      const origin = window.location.origin;
+      if (origin && origin !== 'null') params.set('origin', origin);
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube.com/embed/${MUSIC_YT}?${params.toString()}`;
+      frame.width = '320';
+      frame.height = '180';
+      frame.setAttribute('frameborder', '0');
+      frame.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+      frame.setAttribute('tabindex', '-1');
+      frame.setAttribute('aria-hidden', 'true');
+      frame.setAttribute('title', '');
+      ytFrame = frame;
+      ytReady = true;
+      host.innerHTML = '';
+      host.appendChild(frame);
+      // YouTube'un ham iframe'i ancak "listening" mesajından sonra durum bilgisi gönderir.
+      const ping = () => {
+        if (!ytFrame || !ytFrame.contentWindow) return;
+        try {
+          ytFrame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'ytPlayer', channel: 'widget' }), 'https://www.youtube.com');
+        } catch (err) { /* yok say */ }
       };
-      check(2600, false);
+      frame.addEventListener('load', () => {
+        ping();
+        window.setTimeout(ping, 350);
+        window.setTimeout(ping, 1200);
+      });
+      window.setTimeout(ping, 700);
       return true;
     }
 
-    function createYouTubePlayer() {
-      if (!MUSIC_YT || ytPlayer || ytFailed || ytLoading) return;
-      if (!window.YT || typeof window.YT.Player !== 'function') {
+    function startYouTubeAttempt() {
+      if (!enabled || ytFailed || !MUSIC_YT) return false;
+      ytPending = true;
+      ytConfirmed = false;
+      clearYtWatchdog();
+      const attempt = ++ytAttempt;
+      if (ytFrame) {
+        ytPost('playVideo');
+      } else if (!createEagerPlayer()) {
         ytFailed = true;
-        if (enabled && source === 'youtube') fallbackToSynth(true);
-        return;
+        ytPending = false;
+        fallbackToSynth(true);
+        return false;
       }
-      ytLoading = true;
-      try {
-        ytPlayer = new window.YT.Player('ytPlayer', {
-          width: 320,
-          height: 180,
-          videoId: MUSIC_YT,
-          playerVars: {
-            autoplay: 0,
-            controls: 0,
-            disablekb: 1,
-            fs: 0,
-            playsinline: 1,
-            rel: 0,
-            modestbranding: 1,
-            iv_load_policy: 3,
-            loop: 1,
-            playlist: MUSIC_YT
-          },
-          events: {
-            onReady() {
-              ytLoading = false;
-              ytReady = true;
-              try {
-                const frame = ytPlayer.getIframe && ytPlayer.getIframe();
-                if (frame) {
-                  frame.setAttribute('tabindex', '-1');
-                  frame.setAttribute('aria-hidden', 'true');
-                  frame.setAttribute('title', '');
-                }
-              } catch (err) { /* yok say */ }
-              if (enabled && ytWanted && !ytFailed && !MUSIC_FILE && source !== 'youtube') {
-                startYouTubeAttempt();
-              }
-            },
-            onStateChange(event) {
-              if (!event) return;
-              if (event.data === 1) {
-                if (enabled && MUSIC_YT && !MUSIC_FILE) confirmYouTube();
-              } else if (event.data === 0 && enabled && source === 'youtube') {
-                try {
-                  ytPlayer.seekTo(0, true);
-                  ytPlayer.playVideo();
-                } catch (err) { /* yok say */ }
-              }
-            },
-            onError() {
-              ytFailed = true;
-              ytPending = false;
-              clearYtWatchdog();
-              if (enabled) {
-                if (source === 'youtube' || !synthOn) fallbackToSynth(true);
-                else updateMusicUI();
-              }
-            }
+      // Şarkı biraz geç başlayabilir; hemen kesme. Önce bekle, gerekirse bir kez daha dürt.
+      let tries = 0;
+      const check = (delay) => {
+        ytWatchdog = window.setTimeout(() => {
+          if (attempt !== ytAttempt || !enabled || !ytPending || ytConfirmed) return;
+          tries += 1;
+          if (tries === 1) {
+            ytPost('playVideo');
+            check(4500);
+            return;
           }
-        });
-      } catch (err) {
-        ytLoading = false;
-        ytFailed = true;
-        if (enabled && source === 'youtube') fallbackToSynth(true);
-      }
+          ytPending = false;
+          ytPost('pauseVideo');
+          fallbackToSynth(true);
+        }, delay);
+      };
+      check(5000);
+      return true;
     }
 
-    function loadYouTube() {
-      if (!MUSIC_YT || ytFailed || ytPlayer) return;
-      if (window.YT && typeof window.YT.Player === 'function') {
-        createYouTubePlayer();
-        return;
+    // YouTube oynatıcısından gelen "çalıyor" / "hata" mesajları
+    window.addEventListener('message', (event) => {
+      if (event.origin !== 'https://www.youtube.com') return;
+      if (ytFrame && event.source && event.source !== ytFrame.contentWindow) return;
+      let data = event.data;
+      if (typeof data === 'string') {
+        try { data = JSON.parse(data); } catch (err) { return; }
       }
-      if (!document.getElementById('yt-iframe-api')) {
-        const previous = window.onYouTubeIframeAPIReady;
-        window.onYouTubeIframeAPIReady = function handleYouTubeApiReady() {
-          if (typeof previous === 'function') {
-            try { previous(); } catch (err) { /* yok say */ }
-          }
-          createYouTubePlayer();
-        };
-        const script = document.createElement('script');
-        script.id = 'yt-iframe-api';
-        script.src = 'https://www.youtube.com/iframe_api';
-        script.async = true;
-        script.addEventListener('error', () => {
-          ytLoading = false;
-          ytFailed = true;
-          if (enabled && source === 'youtube') fallbackToSynth(true);
-        });
-        document.head.appendChild(script);
+      if (!data || typeof data !== 'object' || !data.event) return;
+      if (data.event === 'onStateChange' || (data.event === 'infoDelivery' && data.info && 'playerState' in data.info)) {
+        const state = Number(data.event === 'onStateChange' ? data.info : data.info.playerState);
+        if (state === 1) {
+          if (enabled && !MUSIC_FILE) confirmYouTube();
+        } else if (state === 0 && enabled && source === 'youtube') {
+          ytPost('seekTo', [0, true]);
+          ytPost('playVideo');
+        }
+      } else if (data.event === 'onError') {
+        ytFailed = true;
+        ytPending = false;
+        clearYtWatchdog();
+        if (enabled) fallbackToSynth(true);
       }
-    }
+    });
 
     function startCustom() {
       if (!customAudio) {
@@ -620,15 +609,10 @@
         source = 'file';
         startCustom();
       } else if (MUSIC_YT && !ytFailed) {
-        ytWanted = true;
-        if (ytReady) {
-          source = 'youtube';
-          startYouTubeAttempt();
-        } else {
-          source = 'synth';
-          startSynth();
-          loadYouTube();
-        }
+        // Önemli: iframe doğrudan bu tıklamanın içinde, autoplay=1 ile oluşturulur.
+        // Böylece tarayıcı (özellikle telefonlar) sesli otomatik oynatmayı engellemez.
+        source = 'youtube';
+        startYouTubeAttempt();
       } else {
         source = 'synth';
         startSynth();
@@ -641,11 +625,12 @@
       if (!enabled) return false;
       enabled = false;
       ytPending = false;
+      ytConfirmed = false;
       ytAttempt += 1;
       ytWanted = false;
       clearYtWatchdog();
       if (customAudio) { try { customAudio.pause(); } catch (err) { /* yok say */ } }
-      if (ytPlayer) { try { ytPlayer.pauseVideo(); } catch (err) { /* yok say */ } }
+      ytPost('pauseVideo');
       stopSynth();
       source = null;
       updateMusicUI();
@@ -674,7 +659,8 @@
     }
 
     return {
-      toggle, enable, disable, chime, loadYouTube,
+      toggle, enable, disable, chime,
+      loadYouTube: () => {},
       isEnabled: () => enabled,
       source: () => source,
       isYouTubeReady: () => ytReady,
