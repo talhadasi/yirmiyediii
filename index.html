@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050816">
+  <title>Seninle 2027 · Hikâyemiz</title>
+  <meta name="description" content="Seninle yaşadığımız anlardan küçük bir yolculuk: fotoğraflar, anılar ve yeni yıla dair bir dilek.">
+  <meta property="og:title" content="Seninle bir yıl daha · Hikâyemiz">
+  <meta property="og:description" content="Bu, seninle yaşadığımız anlardan küçük bir yolculuk. Hazırsan “Yolculuğa Başla”ya dokun.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050816'/%3E%3Cpath d='M32 50C17 40 10 31 10 22c0-6 5-10 11-10 5 0 9 3 11 7 2-4 6-7 11-7 6 0 11 4 11 10 0 9-7 18-22 28Z' fill='%23f4cd8a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Great+Vibes&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <noscript>
+    <style>
+      .gate, .journey, .modal, .lantern-layer { display: none !important; }
+      [data-reveal], .hero [data-hero] { opacity: 1 !important; transform: none !important; }
+    </style>
+  </noscript>
+</head>
+<body>
+
+  <!-- Ortak SVG tanımları (fener ve ikonlar) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="lanternBody" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff0c4"/>
+        <stop offset=".45" stop-color="#ffc36e"/>
+        <stop offset="1" stop-color="#ff7e5f"/>
+      </linearGradient>
+      <linearGradient id="lanternFlame" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fffdf2"/>
+        <stop offset="1" stop-color="#ffd27a"/>
+      </linearGradient>
+      <symbol id="ico-arrow-left" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+      <symbol id="ico-arrow-right" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+      <symbol id="ico-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="ico-pause" viewBox="0 0 24 24"><path d="M9 5.5v13M15 5.5v13" stroke-width="2.4"/></symbol>
+      <symbol id="ico-full" viewBox="0 0 24 24"><path d="M8.5 4.5h-4v4M15.5 4.5h4v4M19.5 15.5v4h-4M4.5 15.5v4h4"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- Dekoratif arka plan -->
+  <div class="aurora" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+  </div>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- AÇILIŞ KAPISI -->
+  <section class="gate" id="gate" aria-labelledby="gateTitle">
+    <div class="gate-ring" aria-hidden="true"></div>
+    <div class="gate-inner">
+      <p class="eyebrow gate-eyebrow" id="gateEyebrow"><span class="eyebrow-dot"></span>31 Aralık 2026 • Sana özel</p>
+      <h1 class="gate-title" id="gateTitle">Seninle<br><em>bir yıl daha.</em></h1>
+      <p class="gate-desc" id="gateDesc">Bu, seninle yaşadığımız anlardan küçük bir yolculuk. Birkaç fotoğraf, birkaç cümle ve yeni yıla dair kocaman bir dilek... Hazırsan başlayalım.</p>
+      <div class="gate-actions">
+        <button type="button" class="btn btn-primary btn-journey" id="startJourney">
+          <span class="btn-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+          <span id="startJourneyLabel">Yolculuğa Başla</span>
+        </button>
+        <button type="button" class="gate-music" id="startSilent">
+          <span class="music-note" aria-hidden="true">♪</span>
+          <span id="startSilentLabel">Sessiz başla</span>
+        </button>
+      </div>
+      <p class="gate-song" id="gateSong" hidden><span aria-hidden="true">♪</span> <span id="gateSongText"></span></p>
+      <p class="gate-meta">
+        <span id="gateCount">18 kare</span><i></i><span>1 dilek</span><i></i><span><span class="js-year">2027</span>'ye doğru</span>
+      </p>
+    </div>
+  </section>
+
+
+
+  <!-- FOTOĞRAF YOLCULUĞU (gösteri) -->
+  <section class="journey" id="journey" aria-label="Hikâyemiz" aria-hidden="true">
+    <div class="journey-progress" aria-hidden="true"><span class="journey-progress-fill" id="journeyProgress"></span></div>
+
+    <header class="journey-bar">
+      <div class="journey-brand"><span class="spark" aria-hidden="true">✦</span> Hikâyemiz</div>
+      <div class="journey-bar-actions">
+        <button type="button" class="pill-btn" id="journeyMusic" aria-pressed="false" aria-label="Müziği aç">
+          <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="pill-label">Müzik</span>
+        </button>
+        <button type="button" class="pill-btn pill-icon" id="fullscreenBtn" aria-label="Tam ekran" title="Tam ekran">
+          <svg aria-hidden="true"><use href="#ico-full"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="chapters" id="chapters"></div>
+    <p class="sr-only" id="journeyLive" aria-live="polite"></p>
+
+    <footer class="journey-controls" id="journeyControls">
+      <button type="button" class="ctrl-btn" id="prevBtn" aria-label="Önceki bölüm">
+        <svg aria-hidden="true"><use href="#ico-arrow-left"></use></svg>
+      </button>
+
+      <div class="ctrl-center">
+        <div class="journey-dots" id="journeyDots" role="group" aria-label="Bölümlere git"></div>
+        <div class="journey-status">
+          <span id="journeyCounter">01 / 06</span>
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="journeyHint">Kendi hızında</span>
+        </div>
+      </div>
+
+      <button type="button" class="ctrl-btn ctrl-next" id="nextBtn" aria-label="Sonraki bölüm">
+        <svg aria-hidden="true"><use href="#ico-arrow-right"></use></svg>
+      </button>
+    </footer>
+  </section>
+
+
+
+  <!-- ANA SİTE -->
+  <div class="site" id="site">
+    <header class="nav" id="siteNav">
+      <div class="nav-inner">
+        <a href="#baslangic" class="brand" aria-label="Başa dön"><span class="brand-spark" aria-hidden="true">✦</span> Hikâyemiz</a>
+        <nav class="nav-links" aria-label="Sayfa bölümleri">
+          <a href="#yildizlar">Yıldızlarımız</a>
+          <a href="#mektup">Mektup</a>
+          <a href="#dilek">Dilek feneri</a>
+        </nav>
+        <button type="button" class="music-btn" id="musicToggle" aria-pressed="false" aria-label="Müziği aç">
+          <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span>Müzik</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- HERO -->
+      <section class="hero" id="baslangic" aria-labelledby="heroTitle">
+        <div class="hero-year-ghost" aria-hidden="true"><span class="js-year">2027</span></div>
+        <div class="hero-inner">
+          <p class="eyebrow" id="heroEyebrow" data-hero style="--hd:.1s"><span class="eyebrow-dot"></span>31 Aralık 2026 · Sadece senin için</p>
+          <h1 class="hero-title" id="heroTitle" tabindex="-1" data-hero style="--hd:.22s">Yeni yıl,<br><em>seninle</em> daha güzel.</h1>
+          <p class="hero-sub" data-hero style="--hd:.38s"><span class="js-year">2027</span>'ye girerken tek dileğim belli: yanımda sen, kalbimde aynı heyecan. İyi ki varsın, <span id="heroName">aşkım</span>.</p>
+
+          <div class="countdown" id="countdown" data-hero style="--hd:.5s" role="group" aria-label="Yeni yıla kalan süre">
+            <div class="count-card"><span class="count-num" id="cdDays">00</span><span class="count-label">Gün</span></div>
+            <div class="count-card"><span class="count-num" id="cdHours">00</span><span class="count-label">Saat</span></div>
+            <div class="count-card"><span class="count-num" id="cdMinutes">00</span><span class="count-label">Dakika</span></div>
+            <div class="count-card"><span class="count-num" id="cdSeconds">00</span><span class="count-label">Saniye</span></div>
+          </div>
+          <p class="countdown-note" id="countdownNote" data-hero style="--hd:.6s"><span class="js-year">2027</span>'ye kalan süre</p>
+
+          <div class="hero-actions" data-hero style="--hd:.7s">
+            <a href="#mektup" class="btn btn-primary"><span class="btn-ico" aria-hidden="true">✉</span> Mektubunu oku</a>
+            <a href="#dilek" class="btn btn-ghost">Bir dilek tut <span class="btn-star" aria-hidden="true">✦</span></a>
+          </div>
+
+          <a href="#yildizlar" class="scroll-cue" data-hero style="--hd:.9s" aria-label="Aşağı kaydır">
+            <span>Kaydır</span><i class="scroll-line" aria-hidden="true"></i>
+          </a>
+        </div>
+      </section>
+
+      <!-- KAYAN YAZI -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <div class="marquee-group">
+            <span>İyi ki varsın</span><i>✦</i><span>Nice mutlu yıllara</span><i>✦</i><span>Seninle <span class="js-year">2027</span></span><i>✦</i><span>En güzel hikâye: bizimki</span><i>✦</i><span>Yeni yıl, aynı sen, aynı biz</span><i>✦</i><span>Seninle daha güzel</span><i>✦</i>
+          </div>
+          <div class="marquee-group">
+            <span>İyi ki varsın</span><i>✦</i><span>Nice mutlu yıllara</span><i>✦</i><span>Seninle <span class="js-year">2027</span></span><i>✦</i><span>En güzel hikâye: bizimki</span><i>✦</i><span>Yeni yıl, aynı sen, aynı biz</span><i>✦</i><span>Seninle daha güzel</span><i>✦</i>
+          </div>
+        </div>
+      </div>
+
+      <!-- YILDIZ HARİTASI -->
+      <section class="section" id="yildizlar" aria-labelledby="starsTitle">
+        <div class="container stellar-grid">
+          <div class="stellar-copy">
+            <p class="kicker" data-reveal><span class="k-num">01</span><span class="k-line"></span>Yıldız haritamız</p>
+            <h2 class="section-title" id="starsTitle" data-reveal style="--rd:.06s">Gökyüzü bile<br><em>seninle</em> güzel.</h2>
+            <p class="lead" data-reveal style="--rd:.12s">Her yıldız bir sebep. Üzerine dokun, içindeki cümleyi oku; sonra bir sonraki yıldıza geç.</p>
+            <blockquote class="side-quote" data-reveal style="--rd:.18s">“Bazı insanlar bir yıl boyunca değil, bir ömür boyunca iyi gelir insana. Sen de öylesin.”</blockquote>
+          </div>
+
+          <div class="stellar-stage" data-reveal style="--rd:.1s">
+            <div class="constellation" id="constellation">
+              <svg class="constellation-svg" viewBox="0 0 600 520" aria-hidden="true" focusable="false">
+                <defs>
+                  <filter id="lineGlow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="5"/>
+                  </filter>
+                  <radialGradient id="orbGlow" cx="0.5" cy="0.5" r="0.5">
+                    <stop offset="0" stop-color="#ff9db4" stop-opacity="0.24"/>
+                    <stop offset="0.55" stop-color="#9b7bff" stop-opacity="0.1"/>
+                    <stop offset="1" stop-color="#9b7bff" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="300" cy="272" r="250" fill="url(#orbGlow)"/>
+                <circle cx="300" cy="260" r="205" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+                <circle cx="300" cy="260" r="158" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="1" stroke-dasharray="2 9"/>
+                <g fill="#fff4df" opacity=".5">
+                  <circle cx="72" cy="92" r="1.4"/><circle cx="530" cy="128" r="1.3"/><circle cx="558" cy="376" r="1.5"/>
+                  <circle cx="46" cy="404" r="1.2"/><circle cx="300" cy="58" r="1.3"/><circle cx="156" cy="488" r="1.4"/>
+                  <circle cx="472" cy="482" r="1.2"/><circle cx="574" cy="248" r="1.1"/><circle cx="36" cy="262" r="1.2"/>
+                </g>
+                <path d="M300 160 L150 95 L78 240 L190 405 L300 478 L410 405 L522 240 L450 95 Z" fill="none" stroke="rgba(244,205,138,.55)" stroke-width="6" stroke-linejoin="round" filter="url(#lineGlow)" opacity=".65"/>
+                <path class="constellation-line" d="M300 160 L150 95 L78 240 L190 405 L300 478 L410 405 L522 240 L450 95 Z" fill="none" stroke="rgba(255,226,180,.7)" stroke-width="1.3" stroke-linejoin="round"/>
+              </svg>
+              <div class="constellation-stars" id="constellationStars"></div>
+            </div>
+
+            <div class="star-note" id="starNote" aria-live="polite">
+              <div class="note-head">
+                <span class="note-count" id="noteCount">01 / 08</span>
+                <span class="note-mark" aria-hidden="true">✦</span>
+              </div>
+              <h3 class="note-title" id="noteTitle">Gülüşün</h3>
+              <p class="note-text" id="noteText">Bir gün moralim bozuk olsa bile senin bir gülüşün bütün haftamı yeniden başlatıyor. İyi ki gülüyorsun; hele bana.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MEKTUP -->
+      <section class="section" id="mektup" aria-labelledby="letterSectionTitle">
+        <div class="container letter-grid">
+          <div class="letter-copy">
+            <p class="kicker" data-reveal><span class="k-num">02</span><span class="k-line"></span>Sana bir mektup</p>
+            <h2 class="section-title" id="letterSectionTitle" data-reveal style="--rd:.06s">Bazı şeyler yazılır,<br>çünkü <em>söylenince</em> eksik kalır.</h2>
+            <p class="lead" data-reveal style="--rd:.12s">Kelimeleri seçmek zor oldu; sana söylemek istediklerim çoktu. Kalbimden geçenleri kâğıda döktüm. Mektubun kapağını arala, gerisi içeride.</p>
+            <div class="letter-actions" data-reveal style="--rd:.18s">
+              <button type="button" class="btn btn-ghost" id="openLetterBtn"><span class="btn-ico" aria-hidden="true">✉</span> Mektubu aç</button>
+            </div>
+          </div>
+
+          <div class="envelope-wrap" data-reveal style="--rd:.1s">
+            <button type="button" class="envelope" id="envelope" aria-label="Aşk mektubunu aç">
+              <span class="env-back" aria-hidden="true"></span>
+              <span class="env-letter" aria-hidden="true">
+                <span class="env-letter-title">Sevgili aşkım,</span>
+                <span class="env-line"></span>
+                <span class="env-line short"></span>
+                <span class="env-line"></span>
+              </span>
+              <span class="env-front" aria-hidden="true"></span>
+              <span class="env-flap" aria-hidden="true"></span>
+              <span class="env-seal" aria-hidden="true">♥</span>
+            </button>
+            <p class="letter-hint"><span aria-hidden="true">✦</span> Zarfın üzerine dokun</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- DİLEK FENERİ -->
+      <section class="section wish-section" id="dilek" aria-labelledby="wishTitle">
+        <div class="container">
+          <div class="wish-card" data-reveal>
+            <div class="wish-copy">
+              <p class="kicker"><span class="k-num">03</span><span class="k-line"></span>Dilek fenerin</p>
+              <h2 class="section-title" id="wishTitle">Bir dilek tut,<br>gerisini <em>yıldızlara</em> bırak.</h2>
+              <p class="lead">Yeni yıla girerken içinden geçen tek bir dilek varsa yaz. Fenerin gökyüzünde yükselirken ben de aynı dileği tutacağım.</p>
+              <ul class="wish-points">
+                <li><span aria-hidden="true">✦</span> Kalpten bir dilek</li>
+                <li><span aria-hidden="true">✦</span> Gökyüzüne bir fener</li>
+                <li><span aria-hidden="true">✦</span> <span><span class="js-year">2027</span>'ye bir söz</span></li>
+              </ul>
+            </div>
+
+            <form class="wish-form" id="wishForm" novalidate>
+              <label class="wish-label" for="wishInput">
+                <span>Yeni yıldan dileğin</span>
+                <span class="wish-count" id="wishCount">0 / 140</span>
+              </label>
+              <textarea class="wish-input" id="wishInput" name="dilek" maxlength="140" rows="4" placeholder="Örn: Yeni yılda daha çok gülmek, daha çok yol yürümek, daha çok 'seninle'..." autocomplete="off"></textarea>
+              <button type="submit" class="btn btn-primary wish-submit" id="wishSubmit">
+                <span id="wishSubmitLabel">Feneri gökyüzüne bırak</span>
+                <span class="btn-star" id="wishSubmitStar" aria-hidden="true">✦</span>
+              </button>
+              <p class="wish-note" id="wishNote" aria-live="polite">Fenerin gökyüzüne yükselirken dileğin kalbimde saklı kalacak. ✦</p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div class="footer-year" aria-hidden="true"><span class="js-year">2027</span></div>
+        <p class="footer-line" data-reveal>İyi ki varsın, <em id="footerName">aşkım</em>.</p>
+        <p class="footer-sub" data-reveal style="--rd:.08s">Yeni yılın; kahkahalarla, huzurla ve bolca “seninle”yle gelsin.</p>
+        <div class="footer-meta" data-reveal style="--rd:.14s">
+          <span>Sevgiyle, <strong id="footerSender">Talha</strong></span>
+          <span class="footer-dot" aria-hidden="true">✦</span>
+          <a href="#baslangic">Başa dön ↑</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MEKTUP PENCERESİ -->
+  <div class="modal" id="letterModal" role="dialog" aria-modal="true" aria-labelledby="letterTitle" aria-hidden="true">
+    <div class="modal-backdrop" data-close-letter></div>
+    <article class="letter-paper">
+      <button type="button" class="modal-close" data-close-letter aria-label="Mektubu kapat"><span aria-hidden="true">×</span></button>
+      <p class="letter-kicker">Sana bir mektup</p>
+      <h2 class="letter-title" id="letterTitle"><span id="letterGreeting">Sevgili aşkım,</span></h2>
+      <div class="letter-body">
+        <p>Takvimler yeni bir yıla dönerken benim aklımda tek bir şey var: sen. Seninle gülmek, seninle susmak, seninle yol yürümek... Kısacası hayatın her halini seninle yaşamak istiyorum.</p>
+        <p>Bazı yıllar yaşandığı için değil, kiminle yaşandığı için güzeldir. Benim için dün de güzeldi, bugün de güzel; yarın da seninle daha güzel olacak. Çünkü en güzel manzara, yanımda sen varken başlıyor.</p>
+        <p>Yeni yılda sana tek bir sözüm var: Elini bırakmayacağım. Takvim ne kadar değişirse değişsin, ben sana yeniden âşık olacağım.</p>
+        <p>Nice mutlu yıllara, nice kahkahalara, nice “seninle”lere...</p>
+      </div>
+      <p class="letter-sign">Seni çok seven,<br><span class="signature" id="letterSender">Talha</span></p>
+      <p class="letter-ps">P.S. Bu mektubun bir yedeği yok; tıpkı senin gibi, eşsiz.</p>
+    </article>
+  </div>
+
+  <!-- Dilek feneri katmanı ve bildirim -->
+  <div class="lantern-layer" id="lanternLayer" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Şarkı (Emre Altuğ – Neyleyim) için görünmez resmî YouTube oynatıcısı -->
+  <div class="yt-player-host" id="ytPlayerHost" aria-hidden="true"><div id="ytPlayer"></div></div>
+
+
+  <script src="hikaye.js"></script>
+  <script src="app.js?v=3"></script>
+</body>
+</html>
