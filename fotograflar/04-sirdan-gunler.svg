@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1125" width="900" height="1125">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#19122f"/>
+      <stop offset="0.5" stop-color="#4e2a45"/>
+      <stop offset="1" stop-color="#c98358"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff1cf" stop-opacity="0.95"/>
+      <stop offset="0.4" stop-color="#ffc17a" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#ff9a6a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="0.5" cy="0.42" r="0.78">
+      <stop offset="0.55" stop-color="#0a0616" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0a0616" stop-opacity="0.76"/>
+    </radialGradient>
+    <filter id="blur24"><feGaussianBlur stdDeviation="24"/></filter>
+    <filter id="blur8"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+
+  <rect width="900" height="1125" fill="url(#bg)"/>
+
+  <!-- pencere ve gün batımı -->
+  <rect x="150" y="96" width="600" height="520" rx="300" fill="#2a1633" opacity="0.55"/>
+  <circle cx="450" cy="390" r="290" fill="url(#sun)"/>
+  <circle cx="450" cy="395" r="112" fill="#ffd69a" opacity="0.92"/>
+  <circle cx="450" cy="395" r="150" fill="#ffbd7c" opacity="0.28" filter="url(#blur24)"/>
+  <g fill="#1b1230" opacity="0.7">
+    <path d="M140 540 C 260 500, 360 520, 450 545 C 560 520, 680 500, 770 536 L 770 640 L 140 640 Z"/>
+    <path d="M190 570 L 215 500 L 240 570 Z"/>
+    <path d="M655 562 L 682 486 L 710 562 Z"/>
+  </g>
+  <rect x="150" y="612" width="600" height="8" rx="4" fill="#f4cd8a" opacity="0.55"/>
+  <rect x="140" y="86" width="620" height="544" rx="300" fill="none" stroke="#f4cd8a" stroke-opacity="0.3" stroke-width="2"/>
+
+  <!-- yıldızlar -->
+  <g fill="#fff4df">
+    <circle cx="106" cy="150" r="2.2" opacity="0.7"/>
+    <circle cx="226" cy="70" r="1.6" opacity="0.55"/>
+    <circle cx="70" cy="340" r="1.6" opacity="0.5"/>
+    <circle cx="828" cy="190" r="2" opacity="0.7"/>
+    <circle cx="770" cy="74" r="1.4" opacity="0.55"/>
+    <circle cx="842" cy="420" r="1.6" opacity="0.5"/>
+    <circle cx="300" cy="46" r="1.3" opacity="0.5"/>
+    <circle cx="590" cy="52" r="1.5" opacity="0.55"/>
+  </g>
+  <path d="M128 244c5 16 9 20 25 25-16 5-20 9-25 25-5-16-9-20-25-25 16-5 20-9 25-25Z" fill="#fff2d8" opacity="0.8"/>
+
+  <!-- masa ve iki fincan -->
+  <rect x="0" y="760" width="900" height="365" fill="#130d22" opacity="0.82"/>
+  <rect x="0" y="752" width="900" height="6" fill="#f4cd8a" opacity="0.35"/>
+  <g fill="#f7d7a3">
+    <path d="M262 640 h150 v58 c0 38-30 62-75 62s-75-24-75-62 Z"/>
+    <path d="M412 652 h34 c30 0 36 58-4 64 h-30 v-16 h26 c18-2 16-32-4-32 h-22 Z"/>
+    <ellipse cx="337" cy="640" rx="75" ry="14" fill="#fff0d2" opacity="0.85"/>
+    <ellipse cx="337" cy="642" rx="62" ry="9" fill="#7a4633" opacity="0.85"/>
+  </g>
+  <g fill="#f2c990">
+    <path d="M560 656 h138 v54 c0 34-28 58-69 58s-69-24-69-58 Z"/>
+    <path d="M698 668 h30 c28 0 34 54-4 60 h-26 v-16 h22 c16-2 14-28-4-28 h-18 Z"/>
+    <ellipse cx="629" cy="656" rx="69" ry="13" fill="#fff0d2" opacity="0.85"/>
+    <ellipse cx="629" cy="658" rx="57" ry="8" fill="#6f3d2e" opacity="0.85"/>
+  </g>
+  <g fill="none" stroke="#fff0d2" stroke-width="5" stroke-linecap="round" opacity="0.45" filter="url(#blur8)">
+    <path d="M310 610 C 294 570, 326 556, 312 520"/>
+    <path d="M360 606 C 344 572, 374 556, 360 526"/>
+    <path d="M602 626 C 586 590, 618 574, 604 544"/>
+    <path d="M650 622 C 634 590, 664 574, 650 548"/>
+  </g>
+
+  <g opacity="0.95">
+    <text x="844" y="246" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="230" fill="#fff4df" opacity="0.07">04</text>
+  </g>
+
+  <rect width="900" height="1125" fill="url(#vignette)"/>
+  <rect x="0" y="760" width="900" height="365" fill="#0a0616" opacity="0.3"/>
+  <g transform="translate(70, 842)">
+    <line x1="0" y1="-54" x2="64" y2="-54" stroke="#f4cd8a" stroke-width="2"/>
+    <text x="0" y="0" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="68" fill="#fff6ea">sıradan günler</text>
+    <text x="2" y="48" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="5" fill="#f4cd8a">FOTOĞRAF 04</text>
+    <text x="2" y="88" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#fff6ea" opacity="0.68">Buraya kendi fotoğrafını ekle</text>
+  </g>
+</svg>
