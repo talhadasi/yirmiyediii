@@ -6,7 +6,7 @@
    klasörüne at ve aşağıdaki "foto" alanlarına dosya yolunu yaz.
 
    Örnek:
-     foto: "fotograflar/Bakışma.jpg",
+     foto: "fotograflar/bakisma.jpg",
      ustBaslik: "Bir anı",
      baslik: "Bakışma",
      aciklama: "Sana bakarken...",
@@ -50,25 +50,25 @@ const HIKAYE = {
   // hâlinde gösterir; birine dokununca büyür.
   bolumler: [
     {
-      foto: "fotograflar/İsimlerimizin yazıldığı kartlar.jpg",
+      foto: "fotograflar/isim-kartlari.jpg",
       ustBaslik: "Bir anı",
       baslik: "İsimlerimizin yazıldığı kartlar",
       aciklama: "Şakasız 2 isim birbirine bu kadar mı yakışır yaaa. Ama haksız mıyımmmmm. Bu yılın da favori çifti bizizzzzz. TALHA❤️CEREN oyyyyyyyyy"
     },
     {
-      foto: "fotograflar/El Ele tutuştuğumuz an.jpg",
+      foto: "fotograflar/el-ele.jpg",
       ustBaslik: "Bir anı",
       baslik: "El Ele tutuştuğumuz an",
       aciklama: "Ne ev ne yatak ne de ateşin karşısı sıcak değildi ellerin kadar. Elini her tutuşumda kendimi güvende ve rahat hissettim. İlk elini tutmaya çalıştığım hatta izin aldığım günler neydi öyle😂. Hepsi ayrı güzel hepsi mükemmeldiiii."
     },
     {
-      foto: "fotograflar/Bakışma.jpg",
+      foto: "fotograflar/bakisma.jpg",
       ustBaslik: "Bir anı",
       baslik: "Bakışma",
       aciklama: "Sana bakarken öyle kendimden geçiyordum öyle kayboluyordum ki.\nGözlerine her baktığımda unutuyordum günü, saati, nerde olduğumu ve O an ne bir şey düşünebiliyorum ne başka bir şey. Sanki nefesim kesiliyor gibi hissediyorum ve her defasında büyüleniyorum. Şarkıda da dediği gibi ben yağmuru gözlerinde sevdimmmm.."
     },
     {
-      foto: "fotograflar/Habersiz çekim.jpg",
+      foto: "fotograflar/habersiz-cekim.jpg",
       ustBaslik: "Bir anı",
       baslik: "Habersiz çekim",
       aciklama: "Bu yeni yıla girerken de zaten bildiğin bir itirafta bulunayım.\nDAYANAMAYIP SS ALIYODUM GÖRÜNTÜLÜ KONUŞURKEN. bu da onlardan biri kjdhsfkjdnsfkjds. ama napiyiiiiiiim çok tatlı karşımdakiiiii yicemmmmmmm."
@@ -77,20 +77,20 @@ const HIKAYE = {
       // "ss ler klasörü" içindeki bütün ekran görüntüleri burada listelenir.
       foto: "",
       galeri: [
-        "fotograflar/ss ler klasörü/Screenshot_2025-12-25-22-43-46-03_1c337646f29875672b5a61192b9010f9.jpg",
-        "fotograflar/ss ler klasörü/Screenshot_2025-12-27-22-33-00-58_1c337646f29875672b5a61192b9010f9.jpg",
-        "fotograflar/ss ler klasörü/Screenshot_2026-01-15-03-52-00-73_6012fa4d4ddec268fc5c7112cbb265e7.jpg",
-        "fotograflar/ss ler klasörü/Screenshot_2026-01-16-01-32-31-99_1c337646f29875672b5a61192b9010f9.jpg",
-        "fotograflar/ss ler klasörü/Screenshot_2026-01-17-01-20-18-96_1c337646f29875672b5a61192b9010f9.jpg",
-        "fotograflar/ss ler klasörü/Screenshot_2026-01-17-01-25-42-40_1c337646f29875672b5a61192b9010f9.jpg",
-        "fotograflar/ss ler klasörü/Screenshot_2026-01-17-01-59-48-39_1c337646f29875672b5a61192b9010f9.jpg",
-        "fotograflar/ss ler klasörü/Screenshot_2026-01-18-15-17-18-35_1c337646f29875672b5a61192b9010f9.jpg",
-        "fotograflar/ss ler klasörü/Screenshot_2026-01-23-01-46-40-81_1c337646f29875672b5a61192b9010f9.jpg",
-        "fotograflar/ss ler klasörü/Screenshot_2026-01-29-01-35-07-80_1c337646f29875672b5a61192b9010f9.jpg",
-        "fotograflar/ss ler klasörü/Screenshot_2026-01-30-16-44-22-30_6f8f7a6a69f2aa2976412416ecb84f7a.jpg",
-        "fotograflar/ss ler klasörü/Screenshot_2026-02-05-01-52-42-45_1c337646f29875672b5a61192b9010f9.jpg",
-        "fotograflar/ss ler klasörü/Screenshot_2026-02-09-01-01-04-26_1c337646f29875672b5a61192b9010f9.jpg",
-        "fotograflar/ss ler klasörü/Screenshot_2026-02-09-01-06-33-15_1c337646f29875672b5a61192b9010f9.jpg"
+        "fotograflar/ss/ss-01.jpg",
+        "fotograflar/ss/ss-02.jpg",
+        "fotograflar/ss/ss-03.jpg",
+        "fotograflar/ss/ss-04.jpg",
+        "fotograflar/ss/ss-05.jpg",
+        "fotograflar/ss/ss-06.jpg",
+        "fotograflar/ss/ss-07.jpg",
+        "fotograflar/ss/ss-08.jpg",
+        "fotograflar/ss/ss-09.jpg",
+        "fotograflar/ss/ss-10.jpg",
+        "fotograflar/ss/ss-11.jpg",
+        "fotograflar/ss/ss-12.jpg",
+        "fotograflar/ss/ss-13.jpg",
+        "fotograflar/ss/ss-14.jpg"
       ],
       ustBaslik: "SS arşivi",
       baslik: "ss ler klasörü",

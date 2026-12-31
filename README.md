@@ -24,10 +24,11 @@ Bütün yazılar, fotoğraf yolları, şarkı ve final mesajı `hikaye.js` dosya
 
 ## Fotoğraflar
 
-- `fotograflar/İsimlerimizin yazıldığı kartlar.jpg`
-- `fotograflar/El Ele tutuştuğumuz an.jpg`
-- `fotograflar/Bakışma.jpg`
-- `fotograflar/Habersiz çekim.jpg`
-- `fotograflar/ss ler klasörü/` (14 ekran görüntüsü)
+- `fotograflar/isim-kartlari.jpg` → başlık: “İsimlerimizin yazıldığı kartlar”
+- `fotograflar/el-ele.jpg` → başlık: “El Ele tutuştuğumuz an”
+- `fotograflar/bakisma.jpg` → başlık: “Bakışma”
+- `fotograflar/habersiz-cekim.jpg` → başlık: “Habersiz çekim”
+- `fotograflar/ss/ss-01.jpg` … `ss-14.jpg` → “ss ler klasörü” (14 ekran görüntüsü)
 
+Dosya adları bilerek Türkçe karaktersiz ve boşluksuz yapıldı; GitHub Pages’te sorunsuz yüklenir.
 Kullanılmayanlar: `fotograflar/01-ilk-kivilcim.svg` … `05-bugun.svg` (silinebilir).

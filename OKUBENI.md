@@ -55,12 +55,12 @@ foto: "fotograflar/ilk-bulusmamiz.jpg",
 ```
 
 3. Sitede şu an `fotograflar` klasöründeki dört gerçek fotoğraf kullanılıyor:
-   `İsimlerimizin yazıldığı kartlar.jpg`, `El Ele tutuştuğumuz an.jpg`,
-   `Bakışma.jpg` ve `Habersiz çekim.jpg`. Başlıklar fotoğraf adlarıyla birebir aynı.
-   `ss ler klasörü` içindeki 14 ekran görüntüsünün tamamı da `bolumler` içindeki
-   son bölümün `galeri` listesinde. `01-ilk-kivilcim.svg` … `05-bugun.svg` dosyaları
-   kullanılmıyor. Yeni bir SS eklersen dosyayı `ss ler klasörü` içine at ve yolunu
-   `galeri: [ ... ]` listesine ekle.
+   `isim-kartlari.jpg`, `el-ele.jpg`, `bakisma.jpg` ve `habersiz-cekim.jpg`.
+   `ss` klasöründeki `ss-01.jpg` … `ss-14.jpg` dosyalarının tamamı da `bolumler`
+   içindeki son bölümün `galeri` listesinde. Dosya adları GitHub Pages uyumlu olsun
+   diye Türkçe karaktersiz ve boşluksuz yapıldı. Yeni bir SS eklersen dosyayı `ss`
+   klasörüne at ve yolunu `galeri: [ ... ]` listesine ekle.
+   `01-ilk-kivilcim.svg` … `05-bugun.svg` dosyaları kullanılmıyor.
 
 Fotoğraf bulunamazsa site çökmez; o bölümde “Fotoğraf 01” yazan zarif bir yedek
 kutu görünür. Yani önce yazıları hazırlayıp fotoğrafları sonra da ekleyebilirsin.
@@ -97,9 +97,9 @@ Her bölüm şu alanlardan oluşur:
 
 ```js
 {
-  foto: "fotograflar/ilk-bulusmamiz.jpg",
+  foto: "fotograflar/isim-kartlari.jpg",
   ustBaslik: "Bir anı",                              // küçük üst etiket
-  baslik: "İlk buluşmamız",                          // büyük başlık
+  baslik: "İsimlerimizin yazıldığı kartlar",         // büyük başlık
   aciklama: "Seninle tanıştığım gün...",             // paragraf
   detay: "İlk buluşmamız • 14 Şubat"                 // alttaki küçük not (boş bırakılabilir)
 },
